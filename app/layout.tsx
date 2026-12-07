@@ -1,49 +1,9 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import '@fontsource-variable/inter/latin.css'
+import '@fontsource-variable/noto-sans-sc'
 import './globals.css'
-
-export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
-  generator: 'v0.app',
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
-  },
-}
-
-export const viewport: Viewport = {
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: 'white' },
-    { media: '(prefers-color-scheme: dark)', color: 'black' },
-  ],
-}
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
-  return (
-    <html lang="en">
-      <body className="antialiased">
-        {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
-      </body>
-    </html>
-  )
-}
+const title = 'mlnay VPS - 三网优化线路 VPS 实时库存监控'
+const description = '查看搬瓦工、DMIT 与 V.PS 的三网优化线路套餐，按地区、月费和库存筛选，并排比较配置。'
+export const metadata: Metadata = {metadataBase:new URL('https://vps.mlnay.com'),title,description,openGraph:{title,description,url:'https://vps.mlnay.com',locale:'zh_CN',type:'website'}}
+export const viewport:Viewport = {themeColor:'#123f32',width:'device-width',initialScale:1}
+export default function RootLayout({children}:{children:React.ReactNode}) {return <html lang="zh-CN" className="bg-background"><body className="font-sans antialiased">{children}</body></html>}
