@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import '@fontsource-variable/inter/latin.css'
+import '@fontsource-variable/inter'
 import '@fontsource-variable/noto-sans-sc'
 import './globals.css'
 const title = 'mlnay VPS - 三网优化线路 VPS 实时库存监控'
