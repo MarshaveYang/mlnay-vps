@@ -14,7 +14,7 @@
       "locationCN": "美西",
       "planName": "E-Commerce VPS",
       "priceMonthlyCNY": 200.1,
-      "priceMonthlyUSD": 30.0,
+      "priceMonthlyUSD": 30,
       "priceOriginal": "$89.99/季",
       "provider": "BandwagonHost",
       "providerCN": "搬瓦工",
@@ -22,7 +22,8 @@
       "routeMobile": "CMIN2",
       "routeTelecom": "CN2 GIA",
       "routeUnicom": "9929",
-      "traffic": "2000G"
+      "traffic": "2000G",
+      "buyLink": "https://bandwagonhost.com/aff.php?aff=85847&pid=88"
     },
     {
       "affiliateLink": "https://bandwagonhost.com/aff.php?aff=85847",
@@ -36,7 +37,7 @@
       "locationCN": "美西",
       "planName": "E-Commerce+SLA VPS",
       "priceMonthlyCNY": 260.1,
-      "priceMonthlyUSD": 39.0,
+      "priceMonthlyUSD": 39,
       "priceOriginal": "$116.99/季",
       "provider": "BandwagonHost",
       "providerCN": "搬瓦工",
@@ -44,7 +45,8 @@
       "routeMobile": "CMIN2",
       "routeTelecom": "CN2 GIA",
       "routeUnicom": "9929",
-      "traffic": "2000G"
+      "traffic": "2000G",
+      "buyLink": "https://bandwagonhost.com/aff.php?aff=85847&pid=165"
     },
     {
       "affiliateLink": "https://bandwagonhost.com/aff.php?aff=85847",
@@ -66,7 +68,8 @@
       "routeMobile": "CN2 GIA",
       "routeTelecom": "CN2 GIA",
       "routeUnicom": "CN2 GIA",
-      "traffic": "500G"
+      "traffic": "500G",
+      "buyLink": "https://bandwagonhost.com/aff.php?aff=85847&pid=134"
     },
     {
       "affiliateLink": "https://bandwagonhost.com/aff.php?aff=85847",
@@ -88,7 +91,8 @@
       "routeMobile": "CN2 GIA",
       "routeTelecom": "CN2 GIA",
       "routeUnicom": "CN2 GIA",
-      "traffic": "500G"
+      "traffic": "500G",
+      "buyLink": "https://bandwagonhost.com/aff.php?aff=85847&pid=173"
     },
     {
       "affiliateLink": "https://www.dmit.io/aff.php?aff=30071",
@@ -258,7 +262,7 @@
       "location": "Europe",
       "locationCN": "荷兰阿姆斯特丹",
       "planName": "Amsterdam Starter",
-      "priceMonthlyCNY": 50.0,
+      "priceMonthlyCNY": 50,
       "priceMonthlyEUR": 6.95,
       "priceMonthlyUSD": null,
       "priceOriginal": "€6.95/月",
@@ -281,7 +285,7 @@
       "location": "Europe",
       "locationCN": "英国伦敦",
       "planName": "London Starter",
-      "priceMonthlyCNY": 50.0,
+      "priceMonthlyCNY": 50,
       "priceMonthlyEUR": 6.95,
       "priceMonthlyUSD": null,
       "priceOriginal": "€6.95/月",
