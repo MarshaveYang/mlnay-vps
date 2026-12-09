@@ -30,3 +30,5 @@
 }
 
 .recommend{display:block;width:max-content;margin-bottom:3px;padding:1px 7px;border-radius:4px;background:var(--color-price);color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;line-height:1.5}
+
+.brandlogo{width:34px;height:34px;border-radius:8px;object-fit:cover}.brandsub{font-size:12px;font-weight:600;color:var(--forest);background:var(--pale);border-radius:20px;padding:2px 9px;letter-spacing:0}.sitelinks{display:flex;gap:18px;margin-left:auto;font-size:13px;font-weight:600;color:var(--sub)}.sitelinks a:hover{color:var(--forest)}.sitelinks+.clock{margin-left:0}.footbrand{display:flex;align-items:center;gap:8px;color:var(--ink)}
