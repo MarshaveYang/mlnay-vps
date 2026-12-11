@@ -122,15 +122,22 @@ function ThemeToggle() {
 }
 
 export function Monitor() {
-  const { data = initial, error } = useSWR<typeof initial>(
+  const { data, error } = useSWR<typeof initial>(
     'https://mlnay-vps-monitor.marshaveyang.workers.dev/api/vps',
     async (u: string) => {
       const r = await fetch(u, { cache: 'no-store' })
       if (!r.ok) throw Error()
       return r.json()
     },
-    { fallbackData: initial, refreshInterval: 1800000 },
+    { refreshInterval: 1800000 },
   )
+  // 首屏不拿旧快照当数据：feed 回来前只显示骨架占位，
+  // feed 失败时才用快照，并明确标注快照日期。
+  const snapshot = !data && error ? initial : undefined
+  const shown = data ?? snapshot
+  const loading = !shown
+  // 快照仅借目录结构（供应商/地区/线路选项）稳住筛选区布局，不展示其库存与日期
+  const catalog = shown ?? initial
   const [view, setView] = useState('主力精选')
   const [region, setRegion] = useState('全部地区')
   const [line, setLine] = useState('全部线路')
@@ -149,25 +156,25 @@ export function Monitor() {
     setStock(false)
   }
   const providers = [
-    ...new Map(data.plans.map((p) => [p.provider, { name: p.provider, label: p.providerCN }])).values(),
+    ...new Map(catalog.plans.map((p) => [p.provider, { name: p.provider, label: p.providerCN }])).values(),
   ].map((p) => ({
     ...p,
-    intro: `覆盖${[...new Set(data.plans.filter((x) => x.provider === p.name).map((x) => x.locationCN))].join('、')}的三网优化套餐。`,
+    intro: `覆盖${[...new Set(catalog.plans.filter((x) => x.provider === p.name).map((x) => x.locationCN))].join('、')}的三网优化套餐。`,
   }))
-  const regions = [...new Set(data.plans.map((p) => p.locationCN))]
-  const lines = [...new Set(data.plans.flatMap((p) => [p.routeTelecom, p.routeUnicom, p.routeMobile]))]
+  const regions = [...new Set(catalog.plans.map((p) => p.locationCN))]
+  const lines = [...new Set(catalog.plans.flatMap((p) => [p.routeTelecom, p.routeUnicom, p.routeMobile]))]
   const provider = providers.find((p) => p.name === view)
-  const plans = data.plans.filter(
+  const plans = (shown?.plans ?? []).filter(
     (p) =>
       (provider ? p.provider === view : p.isFeatured) &&
       (!stock || p.inStock) &&
       (region === '全部地区' || region === p.locationCN) &&
       (line === '全部线路' || [p.routeTelecom, p.routeMobile, p.routeUnicom].includes(line)),
   )
-  const selected = data.plans.filter((p) => chosen.includes(planId(p)))
+  const selected = (shown?.plans ?? []).filter((p) => chosen.includes(planId(p)))
   const toggle = (id: string) =>
     setChosen((old) => (old.includes(id) ? old.filter((i) => i !== id) : old.length < 3 ? [...old, id] : old))
-  const updated = new Date(data.updatedAt).toLocaleString('zh-CN', {
+  const updated = shown && new Date(shown.updatedAt).toLocaleString('zh-CN', {
     timeZone: 'Asia/Shanghai',
     hour12: false,
     month: 'numeric',
@@ -211,12 +218,16 @@ export function Monitor() {
           <div className="sync">
             <span>
               <i className={'dot' + (error ? ' off' : '')} />
-              {error ? '同步失败，保留上次数据' : '监控运行中'}
+              {snapshot
+                ? `同步失败，显示 ${updated} 快照`
+                : error
+                  ? '同步失败，保留上次数据'
+                  : '监控运行中'}
             </span>
             <span>
-              更新于 <b className="num">{updated}</b>
+              更新于 <b className="num">{updated || '—'}</b>
             </span>
-            <span>{data.plans.length} 个监控套餐</span>
+            <span>{shown ? `${shown.plans.length} 个监控套餐` : '— 个监控套餐'}</span>
           </div>
         </section>
 
@@ -251,13 +262,26 @@ export function Monitor() {
             </button>
           </div>
           <p className="count-line num">
-            {provider ? provider.label + '全部套餐' : '精选套餐'} · {plans.length} 个
+            {loading
+              ? '正在同步库存…'
+              : `${provider ? provider.label + '全部套餐' : '精选套餐'} · ${plans.length} 个`}
           </p>
         </section>
 
-        <section aria-label="套餐列表">
-          <Plans plans={plans} chosen={chosen} toggle={toggle} showSpec={!!provider} />
-          {!plans.length && (
+        <section aria-label="套餐列表" aria-busy={loading}>
+          {loading ? (
+            <ul className="skeleton" aria-label="正在同步库存">
+              {[72, 58, 66, 52].map((w) => (
+                <li key={w} aria-hidden="true">
+                  <i style={{ width: w + '%' }} />
+                  <i style={{ width: w - 18 + '%' }} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Plans plans={plans} chosen={chosen} toggle={toggle} showSpec={!!provider} />
+          )}
+          {!loading && !plans.length && (
             <div className="empty">
               没有符合条件的套餐。 <button onClick={reset}>清除筛选</button>
             </div>
@@ -265,7 +289,16 @@ export function Monitor() {
           <div className="tablefoot">
             <span>勾选套餐可进行对比，最多选择 3 项</span>
             <span>
-              {data.source} · 更新于 <span className="num">{updated}</span>
+              {shown ? (
+                <>
+                  {shown.source} · {snapshot ? '快照更新于' : '更新于'}{' '}
+                  <span className="num">{updated}</span>
+                </>
+              ) : (
+                <>
+                  更新于 <span className="num">—</span>
+                </>
+              )}
             </span>
             <span>通过推荐链接购买，价格不变，网站会获得佣金。价格仅供参考，以官网结算为准。</span>
           </div>
