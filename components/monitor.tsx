@@ -1,13 +1,385 @@
 'use client'
-import {useState,useEffect,useRef} from 'react'
+import { useState, useEffect, useRef } from 'react'
 import useSWR from 'swr'
-import { Activity,Mountain,Server,Layers,Globe2,SlidersHorizontal,ListFilter,ArrowUpRight,BookOpen,Network,ShieldCheck,Scale,X,Clock3,RefreshCw,List,ChevronDown,Box } from 'lucide-react'
+import {
+  Mountain,
+  Server,
+  BookOpen,
+  Wrench,
+  ChevronDown,
+  ChevronRight,
+  Check,
+  Sun,
+  Moon,
+  X,
+} from 'lucide-react'
 import initial from '@/public/data/vps.json'
-import {Plans,Status,planId,spec,splitPrice,type Plan} from './plans'
-const trafficGB=(t:string)=>{const m=t.match(/([\d.]+)\s*(T|G)/i);return m?parseFloat(m[1])*(m[2].toUpperCase()==='T'?1024:1):0}
-const footerCopy:Record<string,string>={'关于本站':'mlnay · 慕岚奈的 VPS 精选汇集三网优化线路套餐，方便在购买前比较地区、线路和月费。价格与库存来自公开页面抓取，以官网结算为准。','隐私政策':'本站无需注册，不保存你的筛选和对比记录。打开推荐链接后，将适用服务商的隐私政策。','推荐披露':'通过推荐链接购买，价格不变，网站会获得佣金。','联系我们':'发邮件到 yang@mlnay.com，或通过 mlnay.com 主站联系。'}
-const fields:[string,(p:Plan)=>React.ReactNode][]=[['服务商',p=>p.providerCN],['地区',p=>p.locationCN],['CPU',p=>spec(p.cpu,' 核')],['内存',p=>spec(p.ram)],['硬盘',p=>spec(p.disk)],['月流量',p=>p.traffic],['带宽',p=>p.bandwidth],['电信',p=>p.routeTelecom],['联通',p=>p.routeUnicom],['移动',p=>p.routeMobile],['价格',p=>p.priceOriginal],['折合月费',p=>'¥'+p.priceMonthlyCNY.toFixed(2)],['库存',p=><Status stock={p.inStock}/>]]
-function Select({label,value,set,options}:{label:string,value:string,set:(s:string)=>void,options:string[]}){return <label className="sel"><span className="sr-only">{label}</span><select value={value} onChange={e=>set(e.target.value)}>{options.map(o=><option key={o}>{o}</option>)}</select><ChevronDown size={13}/></label>}
-export function Monitor(){const [last,setLast]=useState(0),[now,time]=useState(0);useEffect(()=>{time(Date.now());const t=setInterval(()=>time(Date.now()),1000);return()=>clearInterval(t)},[])
-const {data=initial,error}=useSWR<typeof initial>('https://mlnay-vps-monitor.marshaveyang.workers.dev/api/vps',async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error();return r.json()},{fallbackData:initial,refreshInterval:30000,onSuccess:()=>setLast(Date.now())});const [view,tab]=useState('主力精选'),[region,R]=useState('全部地区'),[line,L]=useState('全部线路'),[price,P]=useState('全部价格'),[stock,S]=useState(false),[sort,O]=useState('默认排序'),[chosen,C]=useState<string[]>([]),[modal,M]=useState('');const dialog=useRef<HTMLDialogElement>(null);useEffect(()=>{if(modal)dialog.current?.showModal();else dialog.current?.close()},[modal]);const reset=()=>{R('全部地区');L('全部线路');P('全部价格');S(false);O('默认排序')};const providers=[...new Map(data.plans.map(p=>[p.provider,{name:p.provider,label:p.providerCN}])).values()].map(p=>({...p,intro:`覆盖${[...new Set(data.plans.filter(x=>x.provider===p.name).map(x=>x.locationCN))].join('、')}的三网优化套餐。`}));const regions=[...new Set(data.plans.map(p=>p.locationCN))],lines=[...new Set(data.plans.flatMap(p=>[p.routeTelecom,p.routeUnicom,p.routeMobile]))];const provider=providers.find(p=>p.name===view);const plans=data.plans.filter(p=>(provider?p.provider===view:p.isFeatured)&&(!stock||p.inStock)&&(region==='全部地区'||region===p.locationCN)&&(line==='全部线路'||[p.routeTelecom,p.routeMobile,p.routeUnicom].includes(line))&&(price==='全部价格'||(price==='¥100 以下'?p.priceMonthlyCNY<100:price==='¥100–300'?p.priceMonthlyCNY>=100&&p.priceMonthlyCNY<=300:p.priceMonthlyCNY>300))).sort((a,b)=>sort==='价格升序'?a.priceMonthlyCNY-b.priceMonthlyCNY:sort==='价格降序'?b.priceMonthlyCNY-a.priceMonthlyCNY:sort==='性价比优先'?trafficGB(b.traffic)/b.priceMonthlyCNY-trafficGB(a.traffic)/a.priceMonthlyCNY:0);const selected=data.plans.filter(p=>chosen.includes(planId(p)));const toggle=(id:string)=>C(old=>old.includes(id)?old.filter(i=>i!==id):old.length<3?[...old,id]:old)
-return <><header><div className="shell top"><a className="brand" href="#" onClick={()=>{tab('主力精选');reset()}}><img className="brandlogo" src="/logo-mark.png" alt="mlnay 慕岚奈 logo"/>mlnay <em>· 慕岚奈</em><span className="brandsub">VPS 精选</span></a><nav aria-label="套餐视图">{[{name:'主力精选',label:'主力精选'},...providers].map(p=><button aria-current={view===p.name?'page':undefined} key={p.name} onClick={()=>{tab(p.name);reset()}}>{p.label}</button>)}</nav><div className="sitelinks"><a href="https://mlnay.com">主站</a><a href="https://blog.mlnay.com">手记</a></div><div className="clock"><Clock3 size={14}/> <span>当前时间</span> {now?new Date(now).toLocaleTimeString('zh-CN',{hour12:false}):'--:--:--'}</div></div></header><main className="shell"><section className="hero"><div className="heroart"/><div className="herocopy"><div className="live"><i/> LIVE MONITOR</div><h1>{provider?provider.label+' VPS 库存监控':<>优质三网优化线路 <span>VPS 实时库存监控</span></>}</h1><p>{provider?provider.intro:'只收主力爆款，按线路、地区、价格筛，帮你抢补货'}</p><div className="metrics"><span><Server/>{providers.length} 家服务商</span><span><Layers/>{data.plans.length} 个监控套餐</span><span><Globe2/>{regions.length} 个地区</span></div></div></section><div className="sync"><span><i className={error?'off':''}/>{error?'同步失败，保留上次数据':'监控运行中'}</span><span>监控频率 <b>30 秒</b></span><span className="syncright"><RefreshCw size={12}/>{error?'等待重试':`最后同步：${last?Math.max(0,Math.floor((now-last)/1000))+' 秒前':'同步中'}`}</span></div><section className="inventory"><div className="sectiontitle"><div className="heading"><span className="iconbox"><List size={21}/></span><h2>{provider?provider.label+' 全部套餐':'精选套餐'}</h2><span className="count">{plans.length}</span></div><div className="sort"><ListFilter size={16}/><Select label="排序方式" options={['默认排序','价格升序','价格降序','性价比优先']} value={sort} set={O}/></div></div><div className="filters"><strong><SlidersHorizontal size={16}/>筛选</strong><Select label="地区" value={region} set={R} options={['全部地区',...regions]}/><Select label="线路" value={line} set={L} options={['全部线路',...lines]}/><Select label="月费价格区间" value={price} set={P} options={['全部价格','¥100 以下','¥100–300','¥300 以上']}/><button className="switchline" role="switch" aria-checked={stock} onClick={()=>S(!stock)}><span className={'switch '+(stock?'on':'')}/>只看有货</button></div><Plans plans={plans} chosen={chosen} toggle={toggle} showSpec={!!provider} sort={()=>O(sort==='价格升序'?'价格降序':'价格升序')}/>{!plans.length&&<div className="empty">没有符合条件的套餐。 <button onClick={reset}>清除筛选</button></div>}<div className="tablefoot"><Scale size={14}/> 勾选套餐可进行对比，最多选择 3 项<span>{data.source} · 更新于 {new Date(data.updatedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div></section>{!provider&&<section className="guides"><div className="heading"><BookOpen size={22}/><h2>选购指南</h2></div><div className="guidegrid">{[BookOpen,Network,ShieldCheck].map((Icon,i)=><a href={['https://blog.mlnay.com/blog/how-to-choose-vps','https://blog.mlnay.com/blog/china-telecom-routes-cn2-gia-9929-cmin2','https://blog.mlnay.com/blog/vps-restock-checklist'][i]} target="_blank" rel="noopener noreferrer" key={i}><Icon size={23}/><div><small>{['入门指南','线路解析','购买建议'][i]}</small><b>{['新手怎么选 VPS','三网线路 CN2 GIA / 9929 / CMIN2 怎么看','抢补货避坑清单'][i]}</b></div><ArrowUpRight size={15}/></a>)}</div></section>}</main><footer className="shell"><div><b className="footbrand"><img className="brandlogo" src="/logo-mark.png" alt=""/>mlnay · 慕岚奈</b><div>{Object.keys(footerCopy).map(k=><button key={k} onClick={()=>M(k)}>{k}</button>)}</div></div><p>{footerCopy['推荐披露']}价格仅供参考，以官网结算为准。</p></footer>{chosen.length>0&&<div className="comparebar"><Scale size={18}/><b>已选 {chosen.length} / 3</b><button onClick={()=>C([])}>清空</button><button className="buy" onClick={()=>M('套餐对比')}>对比</button></div>}<dialog ref={dialog} onCancel={()=>M('')} aria-labelledby="dialog-title"><div className="dialoghead"><h2 id="dialog-title">{modal}</h2><button aria-label="关闭" onClick={()=>M('')}><X/></button></div>{modal==='套餐对比'?<div className="tablewrap"><table className="compare"><thead><tr><th>配置</th>{selected.map(p=><th key={planId(p)}>{p.planName}</th>)}</tr></thead><tbody>{fields.map(([k,f])=><tr key={k}><th>{k}</th>{selected.map(p=><td key={planId(p)}>{f(p)}</td>)}</tr>)}</tbody></table></div>:<p>{footerCopy[modal]} {modal==='联系我们'&&<a href="https://mlnay.com" target="_blank" rel="noopener noreferrer">访问主站 ↗</a>}</p>}</dialog></>}
+import { Plans, Status, planId, spec, type Plan } from './plans'
+
+const fields: [string, (p: Plan) => React.ReactNode][] = [
+  ['服务商', (p) => p.providerCN],
+  ['地区', (p) => p.locationCN],
+  ['CPU', (p) => spec(p.cpu, ' 核')],
+  ['内存', (p) => spec(p.ram)],
+  ['硬盘', (p) => spec(p.disk)],
+  ['月流量', (p) => p.traffic],
+  ['带宽', (p) => p.bandwidth],
+  ['电信', (p) => p.routeTelecom],
+  ['联通', (p) => p.routeUnicom],
+  ['移动', (p) => p.routeMobile],
+  ['价格', (p) => p.priceOriginal],
+  ['折合月费', (p) => '¥' + p.priceMonthlyCNY.toFixed(2)],
+  ['库存', (p) => <Status stock={p.inStock} />],
+]
+
+const guides = [
+  {
+    track: '实战手记',
+    rows: [
+      {
+        tag: '手记 02',
+        title: '为什么我只推荐这三款 VPS',
+        sub: 'YANG',
+        href: 'https://blog.mlnay.com/blog/why-three-vps',
+      },
+    ],
+  },
+  {
+    track: '基线文档',
+    rows: [
+      {
+        tag: '基线 01',
+        title: '新手怎么选 VPS：5 步选到合适的三网优化线路套餐',
+        sub: 'Muse',
+        href: 'https://blog.mlnay.com/blog/how-to-choose-vps',
+      },
+      {
+        tag: '基线 02',
+        title: '三网线路 CN2 GIA / 9929 / CMIN2 怎么看',
+        sub: 'Muse',
+        href: 'https://blog.mlnay.com/blog/china-telecom-routes-cn2-gia-9929-cmin2',
+      },
+      {
+        tag: '基线 03',
+        title: '抢补货避坑清单：热门 VPS 缺货时，下单前必查的 8 件事',
+        sub: 'Muse',
+        href: 'https://blog.mlnay.com/blog/vps-restock-checklist',
+      },
+    ],
+  },
+]
+
+function Select({
+  label,
+  value,
+  set,
+  options,
+}: {
+  label: string
+  value: string
+  set: (s: string) => void
+  options: string[]
+}) {
+  return (
+    <label className="sel">
+      <span className="sr-only">{label}</span>
+      <select aria-label={label} value={value} onChange={(e) => set(e.target.value)}>
+        {options.map((o) => (
+          <option key={o}>{o}</option>
+        ))}
+      </select>
+      <ChevronDown />
+    </label>
+  )
+}
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState<string | null>(null)
+  useEffect(() => {
+    setTheme(document.documentElement.dataset.theme || 'light')
+  }, [])
+  const pick = (t: string) => {
+    document.documentElement.dataset.theme = t
+    try {
+      localStorage.setItem('mlnay-theme', t)
+    } catch {}
+    setTheme(t)
+  }
+  return (
+    <button
+      className="theme-toggle"
+      aria-label="切换白天黑夜"
+      onClick={() => pick(theme === 'dark' ? 'light' : 'dark')}
+    >
+      <i className={theme === 'light' ? 'on' : ''}>
+        <Sun />
+      </i>
+      <i className={theme === 'dark' ? 'on' : ''}>
+        <Moon />
+      </i>
+    </button>
+  )
+}
+
+export function Monitor() {
+  const { data = initial, error } = useSWR<typeof initial>(
+    'https://mlnay-vps-monitor.marshaveyang.workers.dev/api/vps',
+    async (u: string) => {
+      const r = await fetch(u, { cache: 'no-store' })
+      if (!r.ok) throw Error()
+      return r.json()
+    },
+    { fallbackData: initial, refreshInterval: 1800000 },
+  )
+  const [view, setView] = useState('主力精选')
+  const [region, setRegion] = useState('全部地区')
+  const [line, setLine] = useState('全部线路')
+  const [stock, setStock] = useState(false)
+  const [chosen, setChosen] = useState<string[]>([])
+  const [modal, setModal] = useState('')
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    if (modal) dialog.current?.showModal()
+    else dialog.current?.close()
+  }, [modal])
+
+  const reset = () => {
+    setRegion('全部地区')
+    setLine('全部线路')
+    setStock(false)
+  }
+  const providers = [
+    ...new Map(data.plans.map((p) => [p.provider, { name: p.provider, label: p.providerCN }])).values(),
+  ].map((p) => ({
+    ...p,
+    intro: `覆盖${[...new Set(data.plans.filter((x) => x.provider === p.name).map((x) => x.locationCN))].join('、')}的三网优化套餐。`,
+  }))
+  const regions = [...new Set(data.plans.map((p) => p.locationCN))]
+  const lines = [...new Set(data.plans.flatMap((p) => [p.routeTelecom, p.routeUnicom, p.routeMobile]))]
+  const provider = providers.find((p) => p.name === view)
+  const plans = data.plans.filter(
+    (p) =>
+      (provider ? p.provider === view : p.isFeatured) &&
+      (!stock || p.inStock) &&
+      (region === '全部地区' || region === p.locationCN) &&
+      (line === '全部线路' || [p.routeTelecom, p.routeMobile, p.routeUnicom].includes(line)),
+  )
+  const selected = data.plans.filter((p) => chosen.includes(planId(p)))
+  const toggle = (id: string) =>
+    setChosen((old) => (old.includes(id) ? old.filter((i) => i !== id) : old.length < 3 ? [...old, id] : old))
+  const updated = new Date(data.updatedAt).toLocaleString('zh-CN', {
+    timeZone: 'Asia/Shanghai',
+    hour12: false,
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
+  return (
+    <>
+      <header className="topbar">
+        <div className="wrap topbar-in">
+          <a
+            className="brand"
+            href="#"
+            onClick={(e) => {
+              e.preventDefault()
+              setView('主力精选')
+              reset()
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
+          >
+            <img src="/logo-mark.png" alt="mlnay 慕岚奈 logo" />
+            <b>mlnay</b>
+            <span>· 慕岚奈</span>
+          </a>
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <main className="wrap">
+        <section className="hero">
+          <p className="kicker">
+            <Server />
+            一号营地 · 服务器
+          </p>
+          <h1>{provider ? provider.label + ' VPS 库存监控' : '优质三网优化线路 VPS 实时库存监控'}</h1>
+          <p className="intro">
+            {provider ? provider.intro : '只收主力爆款，按线路、地区、库存筛，帮你抢补货'}
+          </p>
+          <div className="sync">
+            <span>
+              <i className={'dot' + (error ? ' off' : '')} />
+              {error ? '同步失败，保留上次数据' : '监控运行中'}
+            </span>
+            <span>
+              更新于 <b className="num">{updated}</b>
+            </span>
+            <span>{data.plans.length} 个监控套餐</span>
+          </div>
+        </section>
+
+        <section className="filters" aria-label="筛选">
+          <div className="providers" role="navigation" aria-label="套餐视图">
+            {[{ name: '主力精选', label: '主力精选' }, ...providers].map((p) => (
+              <button
+                key={p.name}
+                aria-current={view === p.name ? 'page' : undefined}
+                onClick={() => {
+                  setView(p.name)
+                  reset()
+                }}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+          <div className="filter-row">
+            <Select label="地区" value={region} set={setRegion} options={['全部地区', ...regions]} />
+            <Select label="线路" value={line} set={setLine} options={['全部线路', ...lines]} />
+            <button
+              className="switchline"
+              role="switch"
+              aria-checked={stock}
+              onClick={() => setStock(!stock)}
+            >
+              <span className="ring">
+                <Check />
+              </span>
+              只看有货
+            </button>
+          </div>
+          <p className="count-line num">
+            {provider ? provider.label + '全部套餐' : '精选套餐'} · {plans.length} 个
+          </p>
+        </section>
+
+        <section aria-label="套餐列表">
+          <Plans plans={plans} chosen={chosen} toggle={toggle} showSpec={!!provider} />
+          {!plans.length && (
+            <div className="empty">
+              没有符合条件的套餐。 <button onClick={reset}>清除筛选</button>
+            </div>
+          )}
+          <div className="tablefoot">
+            <span>勾选套餐可进行对比，最多选择 3 项</span>
+            <span>
+              {data.source} · 更新于 <span className="num">{updated}</span>
+            </span>
+            <span>通过推荐链接购买，价格不变，网站会获得佣金。价格仅供参考，以官网结算为准。</span>
+          </div>
+        </section>
+
+        <section className="guides">
+          <h2>知识库 · VPS</h2>
+          {guides.map((g) => (
+            <div key={g.track}>
+              <p className="track-label">{g.track}</p>
+              <ul className="rows">
+                {g.rows.map((r) => (
+                  <li key={r.href}>
+                    <a className="article-row" href={r.href} target="_blank" rel="noopener noreferrer">
+                      <span className="tag">{r.tag}</span>
+                      <span className="t">
+                        {r.title}
+                        <span className="sub">{r.sub}</span>
+                      </span>
+                      <ChevronRight />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+
+        <section className="about">
+          <p className="motto">先爬山，再出海。</p>
+          <p>
+            mlnay 取自 <span lang="en">Mountains Love Nomad Architect Yang</span>，谐音「没来呢」。
+          </p>
+          <p>
+            <a className="contact" href="mailto:yang@mlnay.com">
+              联系
+            </a>
+          </p>
+        </section>
+      </main>
+
+      <nav className="bottombar" aria-label="本站导航">
+        <div className="tabs">
+          <a href="https://mlnay.com">
+            <Mountain />
+            主站
+          </a>
+          <a href="https://blog.mlnay.com">
+            <BookOpen />
+            博客
+          </a>
+          <a
+            href="#"
+            className="on"
+            aria-current="page"
+            onClick={(e) => {
+              e.preventDefault()
+              window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
+          >
+            <Server />
+            VPS
+          </a>
+          <a href="https://x.mlnay.com">
+            <Wrench />
+            X 工具
+          </a>
+        </div>
+      </nav>
+
+      {chosen.length > 0 && (
+        <div className="comparebar">
+          <b className="num">已选 {chosen.length} / 3</b>
+          <button className="clear" onClick={() => setChosen([])}>
+            清空
+          </button>
+          <button className="btn-dark" onClick={() => setModal('套餐对比')}>
+            对比
+          </button>
+        </div>
+      )}
+
+      <dialog ref={dialog} onCancel={() => setModal('')} aria-labelledby="dialog-title">
+        <div className="dialoghead">
+          <h2 id="dialog-title">{modal}</h2>
+          <button aria-label="关闭" onClick={() => setModal('')}>
+            <X />
+          </button>
+        </div>
+        {modal === '套餐对比' && (
+          <div className="tablewrap">
+            <table className="compare">
+              <thead>
+                <tr>
+                  <th>配置</th>
+                  {selected.map((p) => (
+                    <th key={planId(p)}>{p.planName}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {fields.map(([k, f]) => (
+                  <tr key={k}>
+                    <th>{k}</th>
+                    {selected.map((p) => (
+                      <td key={planId(p)}>{f(p)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </dialog>
+    </>
+  )
+}
