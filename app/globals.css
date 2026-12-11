@@ -86,6 +86,12 @@ main{padding-bottom:120px}
 .btn-light svg{width:14px;height:14px}
 .refnote{font-size:11.5px;color:var(--muted)}
 .empty{padding:36px 0;border-top:1px solid var(--line);color:var(--muted)}
+.skeleton{list-style:none;margin:10px 0 0;padding:0}
+.skeleton li{padding:18px 0;border-top:1px solid var(--line)}
+.skeleton i{display:block;height:14px;border-radius:4px;background:var(--btn-light-bg);animation:skeleton-pulse 1.4s ease-in-out infinite}
+.skeleton i+i{margin-top:10px;height:12px}
+@keyframes skeleton-pulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.skeleton i{animation:none}}
 .empty button{color:var(--accent);font-weight:600;padding:0}
 .tablefoot{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:16px;font-size:12.5px;color:var(--muted)}
 .guides{margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
