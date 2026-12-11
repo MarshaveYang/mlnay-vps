@@ -1,8 +1,100 @@
-import { ArrowUpRight, ArrowUpDown, MapPin, Gauge } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import type catalog from '@/public/data/vps.json'
-export type Plan=(typeof catalog.plans)[number]
-export const planId=(p:Plan)=>p.provider+'|'+p.planName
-export const spec=(v:string|number|null,unit='')=>v==null?'以官网为准':v+unit
-export function splitPrice(p:Plan){const [amount,period]=p.priceOriginal.split('/');return {amount:amount.trim(),period:period?.trim()}}
-export function Status({stock}:{stock:boolean}){return <span className={'badge '+(stock?'stock':'')}><i/>{stock?'有货':'缺货'}</span>}
-export function Plans({plans,chosen,toggle,showSpec,sort}:{plans:Plan[],chosen:string[],toggle:(p:string)=>void,showSpec:boolean,sort:()=>void}){return <div className="tablewrap"><table className="plans"><thead><tr><th aria-label="选择对比"/><th>产品</th><th>三网线路</th><th>流量 / 带宽</th><th><button onClick={sort}>价格 <ArrowUpDown size={13}/></button></th><th>状态</th><th>操作</th></tr></thead><tbody>{plans.map(p=>{const id=planId(p),{amount,period}=splitPrice(p);return <tr key={id}><td><input type="checkbox" checked={chosen.includes(id)} disabled={!chosen.includes(id)&&chosen.length>=3} onChange={()=>toggle(id)} aria-label={'对比 '+p.planName}/></td><td><span className="tag">{p.provider}</span><span className="mobile-stock"><Status stock={p.inStock}/></span><strong className="planname">{showSpec&&p.isFeatured&&<span className="recommend">推荐</span>}{p.planName}</strong><span className="muteline"><MapPin size={12}/>{p.locationCN}</span>{showSpec&&(p.cpu!=null||p.ram!=null||p.disk!=null)&&<small>{spec(p.cpu,' 核')} · {spec(p.ram)} · {spec(p.disk)}</small>}</td><td>{[p.routeTelecom,p.routeUnicom,p.routeMobile].map((s,i)=><div className="route" key={i}><span>{['电信','联通','移动'][i]}</span>{s}</div>)}</td><td><b>{p.traffic}<small className="inline"> / 月</small></b><span className="muteline"><Gauge size={13}/>{p.bandwidth}</span></td><td><strong className="price">{amount}</strong>{period&&<small className="inline"> / {period}</small>}<small>折合 ¥{p.priceMonthlyCNY.toFixed(2)} / 月</small></td><td><Status stock={p.inStock}/></td><td><a className="buy" href={p.affiliateLink} target="_blank" rel="sponsored noopener noreferrer" aria-label={'直达购买 '+p.planName}>直达购买 <ArrowUpRight size={15}/></a><small className="refnote">推荐链接</small></td></tr>})}</tbody></table></div>}
+
+export type Plan = (typeof catalog.plans)[number]
+export const planId = (p: Plan) => p.provider + '|' + p.planName
+export const spec = (v: string | number | null, unit = '') => (v == null ? '以官网为准' : v + unit)
+export function splitPrice(p: Plan) {
+  const [amount, period] = p.priceOriginal.split('/')
+  return { amount: amount.trim(), period: period?.trim() }
+}
+export function Status({ stock }: { stock: boolean }) {
+  return (
+    <span className={'status' + (stock ? '' : ' out')}>
+      <i />
+      {stock ? '有货' : '缺货'}
+    </span>
+  )
+}
+
+export function Plans({
+  plans,
+  chosen,
+  toggle,
+  showSpec,
+}: {
+  plans: Plan[]
+  chosen: string[]
+  toggle: (p: string) => void
+  showSpec: boolean
+}) {
+  return (
+    <ul className="plans">
+      {plans.map((p) => {
+        const id = planId(p)
+        const { amount, period } = splitPrice(p)
+        return (
+          <li className="plan" key={id}>
+            <input
+              type="checkbox"
+              checked={chosen.includes(id)}
+              disabled={!chosen.includes(id) && chosen.length >= 3}
+              onChange={() => toggle(id)}
+              aria-label={'对比 ' + p.planName}
+            />
+            <div className="plan-main">
+              <div className="plan-top">
+                <span className="plan-provider">{p.providerCN}</span>
+                <Status stock={p.inStock} />
+              </div>
+              <strong className="plan-name">
+                {showSpec && p.isFeatured && <span className="recommend">推荐</span>}
+                {p.planName}
+              </strong>
+              <p className="plan-meta">
+                {p.locationCN}
+                <span className="sep">·</span>电信 {p.routeTelecom}
+                <span className="sep">·</span>联通 {p.routeUnicom}
+                <span className="sep">·</span>移动 {p.routeMobile}
+                <br />
+                {p.traffic} / 月<span className="sep">·</span>
+                {p.bandwidth}
+                {showSpec && (p.cpu != null || p.ram != null || p.disk != null) && (
+                  <>
+                    <span className="sep">·</span>
+                    {spec(p.cpu, ' 核')} · {spec(p.ram)} · {spec(p.disk)}
+                  </>
+                )}
+              </p>
+            </div>
+            <div className="plan-side">
+              <span>
+                <span className="price num">
+                  {amount}
+                  {period && <small> / {period}</small>}
+                </span>
+                <span className="monthly num" style={{ display: 'block' }}>
+                  折合 ¥{p.priceMonthlyCNY.toFixed(2)} / 月
+                </span>
+              </span>
+              <span>
+                <a
+                  className="btn-light"
+                  href={p.affiliateLink}
+                  target="_blank"
+                  rel="sponsored noopener noreferrer"
+                  aria-label={'去' + p.providerCN + '官网 ' + p.planName}
+                >
+                  去官网 <ArrowUpRight />
+                </a>
+                <span className="refnote" style={{ display: 'block', textAlign: 'center', marginTop: 4 }}>
+                  推荐链接
+                </span>
+              </span>
+            </div>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
