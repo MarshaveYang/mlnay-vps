@@ -34,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="zh-CN" className={`${inter.variable} ${notoSansSC.variable}`} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script defer src="https://stats.mlnay.com/script.js" data-website-id="c73e141b-c3a7-47b3-94db-f874ae4c8487"></script>
         {children}
       </body>
     </html>
