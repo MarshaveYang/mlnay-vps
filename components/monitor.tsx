@@ -16,7 +16,7 @@ import {
 import initial from '@/public/data/vps.json'
 import { Plans, Status, planId, spec, type Plan } from './plans'
 
-const fields: [string, (p: Plan) => React.ReactNode][] = [
+const fields = (stale: boolean): [string, (p: Plan) => React.ReactNode][] => [
   ['服务商', (p) => p.providerCN],
   ['地区', (p) => p.locationCN],
   ['CPU', (p) => spec(p.cpu, ' 核')],
@@ -29,7 +29,7 @@ const fields: [string, (p: Plan) => React.ReactNode][] = [
   ['移动', (p) => p.routeMobile],
   ['价格', (p) => p.priceOriginal],
   ['折合月费', (p) => '¥' + p.priceMonthlyCNY.toFixed(2)],
-  ['库存', (p) => <Status stock={p.inStock} />],
+  ['库存', (p) => <Status stock={p.inStock} stale={stale} />],
 ]
 
 const guides = [
@@ -136,6 +136,9 @@ export function Monitor() {
   const snapshot = !data && error ? initial : undefined
   const shown = data ?? snapshot
   const loading = !shown
+  // 刷新失败（首次落到快照、或成功后下一轮失败保留旧 data）时，
+  // 旧库存只能标历史状态并明确提示；恢复成功后 error 清除，警告自动撤销。
+  const stale = !!error && !!shown
   // 快照仅借目录结构（供应商/地区/线路选项）稳住筛选区布局，不展示其库存与日期
   const catalog = shown ?? initial
   const [view, setView] = useState('主力精选')
@@ -217,11 +220,13 @@ export function Monitor() {
           </p>
           <div className="sync">
             <span>
-              <i className={'dot' + (error ? ' off' : '')} />
-              {snapshot
-                ? `同步失败，显示 ${updated} 快照`
-                : error
-                  ? '同步失败，保留上次数据'
+              <i className={'dot' + (loading || error ? ' off' : '')} />
+              {loading
+                ? '正在同步库存…'
+                : stale
+                  ? snapshot
+                    ? `更新失败，以下为上次结果（${updated} 快照）`
+                    : '更新失败，以下为上次结果'
                   : '监控运行中'}
             </span>
             <span>
@@ -279,7 +284,7 @@ export function Monitor() {
               ))}
             </ul>
           ) : (
-            <Plans plans={plans} chosen={chosen} toggle={toggle} showSpec={!!provider} />
+            <Plans plans={plans} chosen={chosen} toggle={toggle} showSpec={!!provider} stale={stale} />
           )}
           {!loading && !plans.length && (
             <div className="empty">
@@ -400,7 +405,7 @@ export function Monitor() {
                 </tr>
               </thead>
               <tbody>
-                {fields.map(([k, f]) => (
+                {fields(stale).map(([k, f]) => (
                   <tr key={k}>
                     <th>{k}</th>
                     {selected.map((p) => (

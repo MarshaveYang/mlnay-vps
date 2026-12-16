@@ -8,11 +8,11 @@ export function splitPrice(p: Plan) {
   const [amount, period] = p.priceOriginal.split('/')
   return { amount: amount.trim(), period: period?.trim() }
 }
-export function Status({ stock }: { stock: boolean }) {
+export function Status({ stock, stale }: { stock: boolean; stale?: boolean }) {
   return (
     <span className={'status' + (stock ? '' : ' out')}>
       <i />
-      {stock ? '有货' : '缺货'}
+      {`${stale ? '历史' : ''}${stock ? '有货' : '缺货'}`}
     </span>
   )
 }
@@ -22,11 +22,13 @@ export function Plans({
   chosen,
   toggle,
   showSpec,
+  stale,
 }: {
   plans: Plan[]
   chosen: string[]
   toggle: (p: string) => void
   showSpec: boolean
+  stale?: boolean
 }) {
   return (
     <ul className="plans">
@@ -45,7 +47,7 @@ export function Plans({
             <div className="plan-main">
               <div className="plan-top">
                 <span className="plan-provider">{p.providerCN}</span>
-                <Status stock={p.inStock} />
+                <Status stock={p.inStock} stale={stale} />
               </div>
               <strong className="plan-name">
                 {showSpec && p.isFeatured && <span className="recommend">推荐</span>}
