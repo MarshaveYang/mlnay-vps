@@ -211,7 +211,7 @@ export function Monitor() {
             <Server />
             一号营地 · 服务器
           </p>
-          <h1>{provider ? provider.label + ' VPS 库存监控' : '优质三网优化线路 VPS 实时库存监控'}</h1>
+          <h1>{provider ? provider.label + ' VPS 库存监控' : '优质三网优化线路 VPS 定时库存监控'}</h1>
           <p className="intro">
             {provider ? provider.intro : '只收主力爆款，按线路、地区、库存筛，帮你抢补货'}
           </p>
@@ -300,7 +300,7 @@ export function Monitor() {
                 </>
               )}
             </span>
-            <span>通过推荐链接购买，价格不变，网站会获得佣金。价格仅供参考，以官网结算为准。</span>
+            <span>每 30 分钟检查一次，显示最近一次成功检查的结果。含推荐链接，通过链接购买本站可能获得佣金，价格以商家结算页为准。</span>
           </div>
         </section>
 

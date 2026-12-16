@@ -9,8 +9,8 @@ const notoSansSC = Noto_Sans_SC({
   preload: false,
 })
 
-const title = 'VPS 精选 · mlnay 慕岚奈｜三网优化线路实时库存监控'
-const description = '查看搬瓦工、DMIT 与 V.PS 的三网优化线路套餐，按地区、线路和库存筛选，并排比较配置。'
+const title = 'VPS 精选 · mlnay 慕岚奈｜三网优化线路定时库存监控'
+const description = '查看搬瓦工、DMIT 与 V.PS 的三网优化线路套餐，按地区、线路和库存筛选，并排比较配置。库存每 30 分钟检查一次，以商家结算页为准。'
 export const metadata: Metadata = {
   metadataBase: new URL('https://vps.mlnay.com'),
   title,
